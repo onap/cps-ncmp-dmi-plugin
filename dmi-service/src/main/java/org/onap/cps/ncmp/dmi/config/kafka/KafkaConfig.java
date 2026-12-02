@@ -36,8 +36,8 @@ import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
-import org.springframework.kafka.support.serializer.JsonSerializer;
+import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
+import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 
 /**
  * kafka Configuration for legacy and cloud events.
@@ -53,27 +53,28 @@ public class KafkaConfig<T> {
 
     /**
      * This sets the strategy for creating legacy Kafka producer instance from kafka properties defined into
-     * application.yml and replaces value-serializer by JsonSerializer.
+     * application.yml and replaces value-serializer by JacksonJsonSerializer.
      *
      * @return legacy event producer instance.
      */
     @Bean
     public ProducerFactory<String, T> legacyEventProducerFactory() {
         final Map<String, Object> producerConfigProperties = kafkaProperties.buildProducerProperties();
-        producerConfigProperties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+        producerConfigProperties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
+                JacksonJsonSerializer.class);
         return new DefaultKafkaProducerFactory<>(producerConfigProperties);
     }
 
     /**
      * The ConsumerFactory implementation is to produce new legacy instance for provided kafka properties defined
-     * into application.yml and replaces deserializer-value by JsonDeserializer.
+     * into application.yml and replaces deserializer-value by JacksonJsonDeserializer.
      *
      * @return an instance of legacy consumer factory.
      */
     @Bean
     public ConsumerFactory<String, T> legacyEventConsumerFactory() {
         final Map<String, Object> consumerConfigProperties = kafkaProperties.buildConsumerProperties();
-        consumerConfigProperties.put("spring.deserializer.value.delegate.class", JsonDeserializer.class);
+        consumerConfigProperties.put("spring.deserializer.value.delegate.class", JacksonJsonDeserializer.class);
         return new DefaultKafkaConsumerFactory<>(consumerConfigProperties);
     }
 
